@@ -57,21 +57,19 @@ class EncarAPI:
         include_count=True,
     ):
         base_url = f"{self.BASE_URL}/premium"
-        url_parts = []
-
-        if include_count:
-            url_parts.append("count=true")
-        url_parts.append(query)
-
+        query_value = query.split("=", 1)[1] if query.startswith("q=") else query
         offset = page * limit
-        url_parts.append(f"sr=|{sort_option}|{offset}|{limit}")
+        params = {
+            "q": query_value,
+            "sr": f"|{sort_option}|{offset}|{limit}",
+        }
+        if include_count:
+            params["count"] = "true"
 
-        url = f"{base_url}?{'&'.join(url_parts)}"
-        
-        logger.debug(f"Making request to: {url}")
+        logger.debug(f"Making request to: {base_url} with params: {params}")
 
         try:
-            async with session.get(url) as response:
+            async with session.get(base_url, params=params) as response:
                 response.raise_for_status()
                 data = await response.json()
                 
